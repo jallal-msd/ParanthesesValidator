@@ -1,0 +1,44 @@
+#!/bin/bash 
+
+declare -A map
+
+declare -A parMap
+
+lastIndex=""
+line_number=0
+while IFS= read -r line
+do
+  map["$line_number"]="$line"
+
+  ((line_number++))
+done < $1
+
+for key in "${!map[@]}"
+do
+  while IFS= read -r -n1 char 
+  do 
+    if [[ "$char" == '{' || "$char" == '(' || "$char" == '[' ]]
+    then
+      parMap["$key"]="$char"
+      lastIndex="$char"
+    else 
+      echo "last  index  -> $lastIndex"
+      echo "current char -> $char"
+      if [[ "$char" == '}' || "$char" == ')' || "$char" == ']' ]]
+      then  
+        if [[ ( "$lastIndex" == '{' && "$char" != '}' ) || ( "$lastIndex" == '(' && "$char" != ')' ) \
+          || ( "$lastIndex" == '[' && "$char" != ']' ) ]]
+          then 
+            echo "bad at $((key + 2)) -> $char"
+            exit 0
+          fi  
+      fi
+
+    fi 
+  done <<< "${map[$key]}"
+done
+
+for key in "${!parMap[@]}"
+do
+  echo "not bad balance found"
+done
